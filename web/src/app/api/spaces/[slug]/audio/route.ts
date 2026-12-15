@@ -10,9 +10,8 @@ export const dynamic = 'force-dynamic'
  *  imports ride the ◆ suite; admins pass (the keeper demos). Serving is
  *  as-public-as-the-world: anyone who can play it can hear it. */
 async function mayImportAssets(ownerId: string): Promise<boolean> {
-  const { hasIpControl } = await import('@/lib/stripe')
-  const { isAdminUserId } = await import('@/lib/adminAuth')
-  return (await hasIpControl(ownerId)) || (await isAdminUserId(ownerId))
+  const { hasSuitePerks } = await import('@/lib/stripe')
+  return hasSuitePerks(ownerId)
 }
 
 async function findSpace(slug: string) {

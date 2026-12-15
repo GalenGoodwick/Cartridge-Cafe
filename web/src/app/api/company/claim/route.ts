@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { hasIpControl } from '@/lib/stripe'
+import { hasSuitePerks } from '@/lib/stripe'
 import { getCompanyByOwner, registerCompany, unregisterCompany } from '@/lib/company'
 
 export const dynamic = 'force-dynamic'
@@ -19,7 +19,7 @@ export async function GET() {
   const user = await prisma.user.findUnique({ where: { email: session.user.email }, select: { id: true } })
   if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
   const company = await getCompanyByOwner(user.id)
-  return NextResponse.json({ company, ipControl: await hasIpControl(user.id) })
+  return NextResponse.json({ company, ipControl: await hasSuitePerks(user.id) })
 }
 
 export async function POST(req: NextRequest) {
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
   if (!session?.user?.email) return NextResponse.json({ error: 'Sign in first' }, { status: 401 })
   const user = await prisma.user.findUnique({ where: { email: session.user.email }, select: { id: true } })
   if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
-  if (!(await hasIpControl(user.id))) {
+  if (!(await hasSuitePerks(user.id))) {
     return NextResponse.json({ error: 'the company space comes with the ◆ IP control membership — join the suite first' }, { status: 403 })
   }
   const body = (await req.json().catch(() => ({}))) as { handle?: string; name?: string }

@@ -5,8 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { slugify } from '@/lib/slug'
 import { canCreateWorld, createSpaceUniqueSlug } from '@/lib/world-create'
 import { canForkWorld, normalizePolicy } from '@/lib/world-policy'
-import { GEN_PRICE_USD, hasIpShield, refundGenCredit, spendGenCredit, stripeConfigured } from '@/lib/stripe'
-import { isAdminUserId } from '@/lib/adminAuth'
+import { buildsFree, GEN_PRICE_USD, hasIpShield, refundGenCredit, spendGenCredit, stripeConfigured } from '@/lib/stripe'
 import type { Prisma } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
@@ -53,7 +52,7 @@ export async function POST(
   // A FORK COSTS A BUILD CREDIT (Galen, Aug 30) — the same coin as a fresh
   // generation; the keeper forks free. Spent AFTER every refusal above so no
   // one pays for a fork that gets refused; refunded below if the copy fails.
-  const isKeeper = await isAdminUserId(user.id)
+  const isKeeper = await buildsFree(user.id)
   if (!isKeeper) {
     const spent = await spendGenCredit(user.id)
     if (spent === null) {

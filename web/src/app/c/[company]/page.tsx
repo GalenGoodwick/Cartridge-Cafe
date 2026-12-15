@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { hasIpControl } from '@/lib/stripe'
+import { hasIpControl, hasSuitePerks } from '@/lib/stripe'
 import { getCompanyByHandle } from '@/lib/company'
 
 export const metadata: Metadata = { title: 'Company', description: 'A private development space on cartridge.cafe.' }
@@ -25,7 +25,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ compan
   let owner: { id: string; name: string | null } | null = null
   let regName: string | null = null
   const registered = await getCompanyByHandle(handle)
-  if (registered && (await hasIpControl(registered.ownerId))) {
+  if (registered && (await hasSuitePerks(registered.ownerId))) {
     const u = await prisma.user.findUnique({ where: { id: registered.ownerId }, select: { id: true, name: true } })
     if (u) { owner = u; regName = registered.name }
   }

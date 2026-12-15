@@ -12,10 +12,9 @@ import { applyCommandToSnapshot } from './space-store'
 /** the ◆ PREMIUM SUITE gate (Galen, Aug 27): returns the refusal message, or
  *  null when the world owner holds IP control (or is the keeper). */
 async function premiumGate(auth: BridgeAuth, what: string): Promise<string | null> {
-  const { hasIpControl } = await import('@/lib/stripe')
-  const { isAdminUserId } = await import('@/lib/adminAuth')
+  const { hasSuitePerks } = await import('@/lib/stripe')
   const ownerId = auth.ownerId
-  const allowed = ownerId ? (await hasIpControl(ownerId)) || (await isAdminUserId(ownerId)) : false
+  const allowed = ownerId ? await hasSuitePerks(ownerId) : false
   return allowed ? null : what
 }
 

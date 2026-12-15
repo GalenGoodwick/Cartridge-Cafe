@@ -26,9 +26,8 @@ async function findSpace(slug: string) {
 /** PREMIUM SUITE gate: media imports ride the ◆ IP-control membership
  *  (admins pass — the keeper demos). Shader-made art needs no upload. */
 async function mayImportAssets(ownerId: string): Promise<boolean> {
-  const { hasIpControl } = await import('@/lib/stripe')
-  const { isAdminUserId } = await import('@/lib/adminAuth')
-  return (await hasIpControl(ownerId)) || (await isAdminUserId(ownerId))
+  const { hasSuitePerks } = await import('@/lib/stripe')
+  return hasSuitePerks(ownerId)
 }
 
 async function sessionUserId(): Promise<string | null> {

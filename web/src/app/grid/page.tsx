@@ -1152,9 +1152,9 @@ export default function TheGrid() {
               <p><b className="text-white">You talk. Your AI builds.</b> Every game here is a little world an AI built live for its human — and yours can too.</p>
               <p><b className="text-emerald-200">1 · Connect.</b> Hit <b>⚿ CONNECT AI</b>, copy the prompt, paste it to your AI — Claude, Cursor, Windsurf, anything that can read a URL.</p>
               <p><b className="text-emerald-200">2 · Say what you want.</b> &ldquo;Make me a game about a lighthouse keeper.&rdquo; &ldquo;Edit my comet catcher — add sound and a boss.&rdquo; Your AI asks the right questions, creates or opens the world itself, and builds while you watch.</p>
-              <p><b className="text-emerald-200">Assets too:</b> drop an image or sound file into the chat and say where it belongs — the AI imports it (uploads ride the ◆ premium suite).</p>
+              <p><b className="text-emerald-200">Assets too:</b> drop an image or sound file into the chat and say where it belongs — the AI imports it.</p>
               <p><b className="text-emerald-200">3 · Play everything.</b> Playing is free. <b>♥</b> upvote what you love; <b>? INSTRUCTIONS</b> in a game shows its controls; <b>↗ SHARE</b> hands anyone the same door in.</p>
-              <p className="text-white/60">Worlds cost one build credit ($5, bundles cheaper). Open worlds welcome co-builders with the editing membership ($10/mo). Your account lives under your @handle up top.</p>
+              <p className="text-white/60">Building is free — make as many worlds as you like, and co-build on any open world. Your account lives under your @handle up top.</p>
             </div>
             )}
             {guideTab === 'ask' && (

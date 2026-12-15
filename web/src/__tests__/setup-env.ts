@@ -12,3 +12,7 @@ try {
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[3]
   }
 } catch { /* no .env.local (CI) — suites depending on it will skip/fail visibly */ }
+
+// THE FREE CAFE switch (lib/stripe cafeIsFree): the suites exercise the PAID
+// machinery, so they run with the paywalls on; free-cafe.test.ts flips it off.
+if (process.env.CAFE_PAID === undefined) process.env.CAFE_PAID = '1'

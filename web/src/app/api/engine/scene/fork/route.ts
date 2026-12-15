@@ -4,8 +4,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { canCreateWorld, forkSnapshotToSpace } from '@/lib/world-create'
 import { normalizePolicy, policyOf } from '@/lib/world-policy'
-import { GEN_PRICE_USD, refundGenCredit, spendGenCredit, stripeConfigured } from '@/lib/stripe'
-import { isAdminUserId } from '@/lib/adminAuth'
+import { buildsFree, GEN_PRICE_USD, refundGenCredit, spendGenCredit, stripeConfigured } from '@/lib/stripe'
 import { hydrateScene, loadScene } from '../../store'
 import type { Prisma } from '@prisma/client'
 
@@ -46,7 +45,7 @@ export async function POST(req: NextRequest) {
 
   // A FORK COSTS A BUILD CREDIT (Galen, Aug 30) — same coin as a generation;
   // the keeper forks free. Spent after every refusal, refunded if the copy fails.
-  const isKeeper = await isAdminUserId(user.id)
+  const isKeeper = await buildsFree(user.id)
   if (!isKeeper) {
     const spent = await spendGenCredit(user.id)
     if (spent === null) {

@@ -288,6 +288,33 @@ export async function grantEntitlement(userId: string, ent: Omit<Entitlement, 'a
 // The pay webhook revokes the moment Stripe reports the subscription deleted.
 // Lapse costs the build seat ONLY — your worlds and node lineage stay forever.
 export const EDITOR_PRICE_USD = 10        // the ONE membership
+
+/** THE FREE CAFE (Galen, Dec 14: "make the site totally free and open"):
+ *  every paid seat is open to every account — building on open worlds,
+ *  world generation + forks (no credit spend), and the ◆ suite perks (media
+ *  imports, the company door). The paid machinery stays intact behind this
+ *  one switch: CAFE_PAID=1 turns the paywalls back on (and the unit tests
+ *  set it to exercise them). The IP SHIELD is privacy, not a paywall — it
+ *  keeps working for every account that ever held it. */
+export function cafeIsFree(): boolean {
+  return process.env.CAFE_PAID !== '1'
+}
+
+/** Does this account build without spending credits? Free cafe → everyone;
+ *  otherwise only the keeper (admins demo free). */
+export async function buildsFree(userId: string): Promise<boolean> {
+  if (cafeIsFree()) return true
+  const { isAdminUserId } = await import('@/lib/adminAuth')
+  return isAdminUserId(userId)
+}
+
+/** The ◆ suite PERKS gate (media imports, the company door): free cafe →
+ *  everyone; otherwise IP control holders and the keeper. */
+export async function hasSuitePerks(userId: string): Promise<boolean> {
+  if (cafeIsFree()) return true
+  const { isAdminUserId } = await import('@/lib/adminAuth')
+  return (await hasIpControl(userId)) || (await isAdminUserId(userId))
+}
 export const IP_PRICE_USD = 100           // ◆ IP control (Galen, Sep 4: $100/mo)
 
 /** IP CONTROL (the premium tier), ACTIVE: gates the live-membership PERKS —
@@ -314,6 +341,7 @@ export async function hasIpShield(userId: string): Promise<boolean> {
  *  chair authored this rule on branchfork, Aug 25). Legacy editor_pro
  *  subscribers stay members — never strand a payer. */
 export async function hasEditingMembership(userId: string): Promise<boolean> {
+  if (cafeIsFree()) return true
   const { isAdminUserId } = await import('@/lib/adminAuth')
   if (await isAdminUserId(userId)) return true
   const ents = await readEntitlements(userId)

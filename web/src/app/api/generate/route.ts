@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { slugify } from '@/lib/slug'
 import crypto from 'crypto'
 import { canCreateWorld, sweepAbandonedDrafts, resolveBirthExtras } from '@/lib/world-create'
-import { GEN_BUNDLES, GEN_PRICE_USD, readGenCredits, stripeConfigured } from '@/lib/stripe'
+import { GEN_BUNDLES, GEN_PRICE_USD, buildsFree, readGenCredits, stripeConfigured } from '@/lib/stripe'
 import { buildSpecFromCreateBody, specToWorldData, specToBirthParams, specIsPublic } from '@/lib/build-spec'
 import { createWorldIdempotent } from '@/lib/create-world-service'
 
@@ -32,7 +32,6 @@ export async function GET() {
   const user = session?.user?.email
     ? await prisma.user.findUnique({ where: { email: session.user.email }, select: { id: true } })
     : null
-  const { isAdminUserId } = await import('@/lib/adminAuth')
   // THE FORMATS (Galen, Aug 27): generation starts from a chosen BLANK
   // FORMAT (a base world's snapshot) or from nothing — the picker's list.
   const bases = await prisma.$queryRawUnsafe<Array<{ slug: string; name: string }>>(
@@ -46,7 +45,7 @@ export async function GET() {
     priceUsd: GEN_PRICE_USD,
     bundles: GEN_BUNDLES,          // {qty: totalUsd} — the discount table (one truth)
     credits: user ? await readGenCredits(user.id) : 0,
-    free: user ? await isAdminUserId(user.id) : false,   // the keeper demos without credits
+    free: user ? await buildsFree(user.id) : false,   // free cafe (or the keeper) — no credits
     signedIn: !!user,
     bases,
   })
@@ -83,11 +82,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: err.error || 'bad base world' }, { status: err.status || 400 })
   }
 
-  // ADMIN generates FREE (Galen, Aug 26: "as admin it should be free so I can
-  // demo") — the keeper skips the credit spend entirely (and the catch below
+  // FREE CAFE (Galen, Dec 14) — and before it, ADMIN generates free (Aug 26) —
+  // a free builder skips the credit spend entirely (and the catch below
   // never refunds a credit that was never spent).
-  const { isAdminUserId } = await import('@/lib/adminAuth')
-  const isKeeper = await isAdminUserId(user.id)
+  const isKeeper = await buildsFree(user.id)
 
   await sweepAbandonedDrafts(user.id).catch(() => {})
   const name = String(body?.name ?? '').trim().slice(0, 60) || brief.slice(0, 40).replace(/\s+\S*$/, '')

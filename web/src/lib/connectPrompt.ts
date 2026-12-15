@@ -183,7 +183,7 @@ export function worldBriefingPrompt(p: {
   const slugLine = p.slug ? `use_world {"slug":"${p.slug}"}` : `use_world with this world's slug`
   return `Set up cartridge.cafe (if you haven't): your human runs
     claude mcp add cartridge-cafe -- npx -y cartridge-cafe-mcp
-then you: connect_account (the first-ever registration gifts 30 days membership + 2 build credits — tell them), read_guide, and ${slugLine} to open "${p.worldName}".${facetLines ? `
+then you: connect_account (building on cartridge.cafe is free — tell them), read_guide, and ${slugLine} to open "${p.worldName}".${facetLines ? `
 World declares: ${facetLines}.` : ''}
 ${ask}`
 }

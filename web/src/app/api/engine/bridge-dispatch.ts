@@ -133,9 +133,8 @@ const createWorld: BridgeHandler = async ({ cmd, auth }) => {
     const twin = await findOwnWorldByName(auth.playerId!, name)
     if (twin) return { type: cmd.type, error: `You already own a world named "${twin.name}" (/space/${twin.slug}). Edit it with use_world {"slug":"${twin.slug}"}, or create with a different name.`, existingSlug: twin.slug }
   }
-  const { isAdminUserId } = await import('@/lib/adminAuth')
-  const { stripeConfigured, GEN_PRICE_USD, hasIpShield, readGenCredits } = await import('@/lib/stripe')
-  const isKeeper = await isAdminUserId(auth.playerId!)
+  const { stripeConfigured, GEN_PRICE_USD, hasIpShield, readGenCredits, buildsFree } = await import('@/lib/stripe')
+  const isKeeper = await buildsFree(auth.playerId!)
   // FORK / BASE (Galen, Sep 9 — the ⚿ door's third face): {base:"<slug>"} seeds the
   // newborn from that world through the ONE parser every birth door shares
   // (resolveBirthExtras: your own worlds or public bases/forkables only; seed

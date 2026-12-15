@@ -91,8 +91,8 @@ export default function Story() {
           <div className="flex flex-col gap-2.5 font-mono text-[14px]">
             {[
               ['play anything', 'free, forever'],
-              ['generate a world — the house AI builds your brief', '$5'],
-              ['editing membership — build on open building worlds', '$10/mo'],
+              ['generate a world — the house AI builds your brief', 'free'],
+              ['build on open building worlds', 'free'],
             ].map(([what, price]) => (
               <div key={what} className="flex items-baseline justify-between gap-4 px-4 py-3 rounded-lg border border-white/10 bg-black/30">
                 <span className="text-white/70">{what}</span>

@@ -123,9 +123,8 @@ export async function POST(req: NextRequest) {
   // ONE CREATION, ONE PRICE + IDEMPOTENT (Galen, Aug 27): credit-spend and birth
   // are atomic in the shared service; a retry never double-charges or double-
   // creates, and a failed birth refunds in-place. keeper demos free.
-  const { isAdminUserId } = await import('@/lib/adminAuth')
-  const { stripeConfigured, GEN_PRICE_USD, hasIpShield } = await import('@/lib/stripe')
-  const isKeeper = await isAdminUserId(user.id)
+  const { stripeConfigured, GEN_PRICE_USD, hasIpShield, buildsFree } = await import('@/lib/stripe')
+  const isKeeper = await buildsFree(user.id)
   const idempotencyKey = typeof body.idempotencyKey === 'string' && body.idempotencyKey.trim() ? body.idempotencyKey.trim().slice(0, 120) : crypto.randomUUID()
   const outcome = await createWorldIdempotent({
     ownerId: user.id, idempotencyKey, isKeeper,
